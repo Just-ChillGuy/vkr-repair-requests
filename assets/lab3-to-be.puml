@@ -1,0 +1,46 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 17
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam dpi 150
+skinparam activityBackgroundColor #ECF4FA
+skinparam activityBorderColor #286285
+skinparam activityDiamondBackgroundColor #FFF2D9
+skinparam activityDiamondBorderColor #92620A
+skinparam conditionStyle diamond
+skinparam ArrowColor #42576A
+skinparam swimlaneBorderColor #B0BFCC
+title TO-BE. Импорт внешней записи
+
+|Сотрудник автосервиса|
+start
+:Загрузить выгрузку или запустить\nадаптер источника [FR-06];
+
+|pochini.online|
+:Предложить сопоставление [FR-07].\nДля нового формата — Алиса AI,\nпри сбое — ручной ввод;
+:Проверить поля, ключи и конфликты;
+:Показать предпросмотр [FR-08];
+
+|Сотрудник автосервиса|
+repeat
+  :Проверить и при необходимости\nисправить данные;
+  |pochini.online|
+  :Повторно проверить изменённые поля;
+  |Сотрудник автосервиса|
+repeat while (Нужны ещё правки?) is (да) not (нет)
+if (Подтвердить текущую версию?) then (нет)
+  :Оставить задание без применения;
+  stop
+else (да)
+endif
+
+|pochini.online|
+if (Проверки перед записью успешны?) then (да)
+  :Создать или обновить по ключу [FR-09];
+  :Показать визит в общих «Записях».\nБез даты визит остаётся в списке [FR-10];
+else (нет)
+  :Показать причину и запросить\nобновление предпросмотра;
+endif
+stop
+@enduml

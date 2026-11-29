@@ -1,0 +1,64 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 16
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam dpi 150
+skinparam classBackgroundColor #F0F7EC
+skinparam classBorderColor #396943
+skinparam ArrowColor #42576A
+hide circle
+hide methods
+top to bottom direction
+title Целевая модель данных импорта
+
+entity "Источник импорта" as Source {
+  source_id <<PK>>
+  --
+  autoservice_id <<FK>>
+  source_type, mapping_version
+}
+
+entity "Задание импорта" as Job {
+  job_id <<PK>>
+  --
+  source_id <<FK>>
+  status, preview_revision
+  approved_revision, approved_by, approved_at
+  apply_key
+}
+
+entity "Строка импорта" as Row {
+  import_row_id <<PK>>
+  --
+  job_id <<FK>>
+  source_row_ref, status
+  result_code, applied_revision
+  appointment_id <<FK, NULL>>
+}
+
+entity "Внешний идентификатор" as External {
+  source_id <<PK, FK>>
+  external_id <<PK>>
+  --
+  appointment_id <<FK>>
+  source_revision
+}
+
+entity "Запись на обслуживание" as Appointment #ECF4FA {
+  maintenance_appointment_id <<PK>>
+  --
+  autoservice_id <<FK>>
+  origin, status, revision
+  customer_id <<FK, условно NULL>>
+  vehicle_id <<FK, условно NULL>>
+  дата визита, исходные сведения
+}
+
+Source ||--o{ Job
+Source ||--o{ External
+Job ||--o{ Row
+Appointment ||--o{ External
+Appointment |o--o{ Row
+@enduml

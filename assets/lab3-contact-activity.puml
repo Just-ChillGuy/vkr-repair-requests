@@ -1,0 +1,46 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 17
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam dpi 150
+skinparam activityBackgroundColor #ECF4FA
+skinparam activityBorderColor #286285
+skinparam activityDiamondBackgroundColor #FFF2D9
+skinparam activityDiamondBorderColor #92620A
+skinparam conditionStyle diamond
+skinparam ArrowColor #42576A
+skinparam swimlaneBorderColor #B0BFCC
+title Управление доступом к контактам
+
+|Владелец контактов|
+start
+:Открыть настройки профиля\nили начать запись / отклик;
+if (Первое применимое действие?) then (да)
+  :Прочитать объяснение\nоб области показа;
+else (нет)
+endif
+:Выбрать телефон и почту отдельно\nили отозвать разрешение;
+
+|Products|
+:Сохранить решение по каналам\nи событие изменения [FR-01, NFR-03];
+
+|Получатель|
+:Открыть карточку заявки,\nотклика или исполнителя;
+
+|Products|
+if (Какой контекст?) then (запись / отклик)
+  :Определить допустимого получателя\nпо назначению и полномочиям;
+else (карточка исполнителя)
+  :Проверить доступ к профилю\nи отдельную область показа;
+endif
+if (Получатель и канал разрешены?) then (да)
+  :Вернуть только разрешённый канал;
+else (нет)
+  :Сформировать ответ без значения;
+endif
+
+|Получатель|
+:Просмотреть карточку [FR-02, NFR-01];
+stop
+@enduml

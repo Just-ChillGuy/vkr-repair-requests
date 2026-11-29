@@ -1,0 +1,37 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 17
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam dpi 150
+skinparam activityBackgroundColor #FBEFE5
+skinparam activityBorderColor #955C34
+skinparam activityDiamondBackgroundColor #FFF2D9
+skinparam activityDiamondBorderColor #92620A
+skinparam conditionStyle diamond
+skinparam ArrowColor #42576A
+skinparam swimlaneBorderColor #B0BFCC
+title AS-IS. Ручной перенос внешней записи
+
+|Сотрудник автосервиса|
+start
+:Открыть внешнюю запись;
+:Вручную сопоставить поля\nи поискать совпадение;
+while (Данные требуют уточнения?) is (да)
+  :Уточнить поля или проверить совпадение;
+  if (Уточнения получены?) then (нет)
+    :Отложить перенос;
+    stop
+  else (да)
+  endif
+endwhile (нет)
+:Вручную заполнить\nили обновить карточку;
+
+|pochini.online|
+if (Форма прошла проверку?) then (да)
+  :Сохранить запись\nв разделе «Записи»;
+else (нет)
+  :Показать ошибку ввода;
+endif
+stop
+@enduml
