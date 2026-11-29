@@ -1,0 +1,78 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 16
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam dpi 150
+skinparam sequenceArrowColor #315772
+skinparam sequenceLifeLineBorderColor #68839A
+skinparam sequenceParticipantBackgroundColor #ECF4FA
+skinparam sequenceParticipantBorderColor #286285
+skinparam sequenceGroupBackgroundColor #F2F7FA
+skinparam sequenceGroupBorderColor #7692A6
+skinparam maxMessageSize 210
+hide footbox
+title Импорт с извлечением данных и подтверждением
+
+actor "Сотрудник" as Staff
+participant "Client" as UI
+participant "API Gateway" as GW
+participant "Модуль\nимпорта" as Import
+participant "Алиса AI" as LLM
+participant "Products" as Products
+database "PostgreSQL" as DB
+
+Staff -> UI : Начать импорт
+UI -> GW : Файл или источник
+GW -> Import : Задание в контексте сервиса
+Import -> Import : Проверить права и разобрать вход [FR-06]
+
+alt новый или неоднозначный формат
+  Import -> LLM : Схема и обезличенные примеры [NFR-05]
+  alt модель ответила
+    LLM --> Import : Сопоставления и извлечённые поля в JSON
+  else тайм-аут
+    Import --> GW : Запросить ручное сопоставление [NFR-04]
+    GW --> UI : Открыть настройку полей
+    Staff -> UI : Указать соответствия
+    UI -> GW : Ручное сопоставление
+    GW -> Import : Подтверждённое сопоставление
+  end
+else известный формат
+  Import -> Import : Использовать сохранённое сопоставление
+end
+Import -> Import : Нормализовать и проверить [FR-07]
+Import --> GW : Кандидаты, пропуски и ошибки
+GW --> UI : Предпросмотр с ревизией
+Staff -> UI : Проверить предпросмотр
+opt сотрудник исправил данные
+  UI -> GW : Правки
+  GW -> Import : Повторная проверка
+  Import --> GW : Новая ревизия предпросмотра
+  GW --> UI : Обновлённый предпросмотр
+end
+Staff -> UI : Подтвердить
+UI -> GW : Подтвердить актуальную ревизию [FR-08]
+GW -> Import : Утверждённая версия и ключ повтора
+Import -> Products : Применить подтверждённый визит
+Products -> Products : Проверить права и ключ повтора
+alt доступ запрещён
+  Products --> Import : Отказ в доступе [NFR-01]
+else повтор операции
+  Products -> DB : Найти зафиксированный результат
+  DB --> Products : Тот же результат и ID записи
+  Products --> Import : Прежний результат [NFR-04]
+else новая операция
+  Products -> Products : Проверить версии и конфликт
+  alt можно применить
+    Products -> DB : Транзакция: визит, ключ, результат, аудит [NFR-02, NFR-03]
+    DB --> Products : Фиксация
+    Products --> Import : Результат и ID записи [FR-09]
+  else конфликт или устаревшая версия
+    Products --> Import : Код причины
+  end
+end
+Import --> GW : Состояние применения
+GW --> UI : Результаты в мастере импорта
+UI --> Staff : Сохранённые визиты видны в «Записях» [FR-10]
+@enduml

@@ -1,0 +1,43 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 17
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam dpi 150
+skinparam activityBackgroundColor #ECF4FA
+skinparam activityBorderColor #286285
+skinparam activityDiamondBackgroundColor #FFF2D9
+skinparam activityDiamondBorderColor #92620A
+skinparam conditionStyle diamond
+skinparam ArrowColor #42576A
+title Учёт выполненного ремонта и заказ-наряд
+
+start
+:Исполнитель выбирает действие с записью;
+if (Какое действие выбрано?) then (учесть прошлый ремонт)
+  if (Запись уже есть?) then (да)
+    :Сервис выбирает существующую запись.\nПри завершении её ID сохраняется [FR-04];
+  else (нет)
+    :Клиент по одноразовой ссылке разрешает\nпривязать один автомобиль [FR-03];
+  endif
+  :Сервис указывает дату, работы и детали;
+  if (Дата, права и версия проверены?) then (да)
+    :Products фиксирует факты и ревизию\nв одной транзакции [NFR-02, NFR-03];
+    repeat
+      :Клиент может подтвердить\nили оспорить ревизию [FR-04];
+    backward:Products создаёт ревизию\nс исправленными фактами;
+    repeat while (Факты исправлены?) is (да) not (нет)
+  else (нет)
+    :Показать причину отказа;
+  endif
+else (заказ-наряд)
+  :Исполнитель открывает закрытую\nобычную запись [FR-05];
+  :Подтвердить работы и при необходимости\nзаполнить временные поля;
+  if (Запись актуальна, доступ сохранён,\nесть выполненная работа?) then (да)
+    :Сформировать PDF на устройстве\nили открыть печать [NFR-05];
+  else (нет)
+    :Показать причину отказа;
+  endif
+endif
+stop
+@enduml

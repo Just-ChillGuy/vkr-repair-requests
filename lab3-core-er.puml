@@ -1,0 +1,81 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 16
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam dpi 150
+skinparam classBackgroundColor #ECF4FA
+skinparam classBorderColor #286285
+skinparam ArrowColor #42576A
+hide circle
+hide methods
+top to bottom direction
+title Запись на обслуживание, контакты и история
+
+entity "Запись на обслуживание" as Appointment {
+  maintenance_appointment_id <<PK>>
+  --
+  customer_id <<FK>>
+  vehicle_id <<FK>>
+  status, origin, completion_mode
+  performed_on, service_time_zone
+  final_amount, amount_state
+  revision, confirmed_revision
+}
+
+entity "Разрешение на автомобиль" as Intake {
+  intake_id <<PK>>
+  --
+  appointment_id <<FK, UQ>>
+  customer_id, vehicle_id
+  state, expires_at, revision
+}
+
+entity "Работа" as Work {
+  maintenance_id <<PK>>
+  --
+  maintenance_appointment_id <<FK>>
+  name, price
+}
+
+entity "Запчасть" as Part {
+  part_id <<PK>>
+  --
+  appointment_id <<FK>>
+  name, quantity, unit
+  unit_price, provided_by
+}
+
+entity "Историческая ревизия" as Revision {
+  audit_id <<PK>>
+  --
+  appointment_id <<FK>>
+  revision, action, recorded_at
+  actor_uid, before, after
+  appointment_id + revision <<UQ>>
+}
+
+entity "Разрешение на показ" as Grant {
+  permission_id <<PK>>
+  --
+  owner_type, owner_id
+  scope, context_id, recipient_key
+  phone, email, revision
+}
+
+entity "Событие разрешения" as Event {
+  event_id <<PK>>
+  --
+  permission_id
+  actor_uid, revision
+  phone, email, created_at
+}
+
+Intake |o--o| Appointment
+Appointment ||--o{ Work
+Appointment ||--o{ Part
+Appointment ||--o{ Revision
+Appointment |o..o{ Grant : контекст
+Grant ||..o{ Event
+@enduml
